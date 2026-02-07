@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Valentine ❤️</title>
+    <style>
+        /* CORE STYLING */
+        body {
+            background: radial-gradient(circle, #ffe3e3 0%, #ffb6c1 100%);
+            color: #d63384; 
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container { 
+            padding: 20px; 
+            z-index: 10; 
+            position: relative; 
+            width: 100%; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hidden { display: none; }
+
+        /* Menu Grid */
+        .menu-row { 
+            display: flex; 
+            gap: 15px; 
+            padding: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            min-width: 110px;
+            transition: 0.3s;
+            color: #d63384;
+            font-weight: bold;
+        }
+        .card:hover { background: rgba(255, 255, 255, 0.8); transform: translateY(-5px); }
+
+        /* Content Boxes */
+        .content-box {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px dashed #ff85a2;
+            text-align: center;
+            max-width: 320px;
+            box-shadow: 0 10px 20px rgba(214, 51, 132, 0.1);
+        }
+
+        .video-box { 
+            border: 3px solid #ff85a2; 
+            border-radius: 15px; 
+            overflow: hidden; 
+            width: 300px; 
+            aspect-ratio: 16/9; 
+            background: white;
+        }
+
+        .back-btn { 
+            background: rgba(255,255,255,0.4); 
+            color: #d63384; 
+            border: 1px solid #d63384; 
+            margin-top: 25px; 
+            border-radius: 30px; 
+            padding: 10px 20px; 
+            cursor: pointer; 
+            font-weight: bold;
+        }
+
+        .heart { 
+            position: absolute; 
+            color: rgba(214, 51, 132, 0.4); 
+            animation: float 5s linear infinite; 
+            top: 100vh; 
+            pointer-events: none; 
+        }
+        @keyframes float { 0% { transform: translateY(0); opacity: 0.8; } 100% { transform: translateY(-110vh); opacity: 0; } }
+        
+        /* Poem Styling */
+        #typing-text {
+            text-align: center; /* Center text for poem look */
+            line-height: 1.8;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="starCanvas"></canvas>
+
+    <div id="menu" class="container">
+        <h1 style="color: #b3005c;">Happy Valentine's, Sophie!</h1>
+        <p>I have a few things for you...</p>
+        
+        <div class="menu-row">
+            <div class="card" onclick="nextPage('music')">🎧<br>Your Song</div>
+            <div class="card" onclick="nextPage('letter')">✉️<br>Message</div>
+            <div class="card" onclick="nextPage('location')">📍<br>Date Location</div>
+        </div>
+    </div>
+
+    <div id="music" class="container hidden">
+        <h3 style="color: #b3005c;">Dedicated to You</h3>
+        <div class="video-box">
+            <iframe width="100%" height="100%" src="https://www.youtube.com/embed/tLFpB5Hrclg" frameborder="0" allowfullscreen></iframe>
+        </div>
+        <button onclick="nextPage('menu')" class="back-btn">Back</button>
+    </div>
+
+    <div id="letter" class="container hidden">
+        <div class="content-box">
+            <h3 style="color:#b3005c; margin-top:0;">My Message 💌</h3>
+            <div id="typing-text"></div>
+        </div>
+        <button onclick="nextPage('menu')" class="back-btn">Back</button>
+    </div>
+
+    <div id="location" class="container hidden">
+        <div class="content-box">
+            <h3 style="color:#b3005c; margin-top:0;">Dinner Date 📍</h3>
+            <p><strong>Where:</strong> BabyMarrow Resort</p>
+            <p><strong>Dress Code:</strong> Love&Life</p>
+            <p><strong>When:</strong> February 14th, 2026</p>
+            <p><strong>Time:</strong>1930hrs </p>
+            <p style="font-size: 0.9rem; font-style: italic;">"I can't wait to spend the day with you."</p>
+        </div>
+        <button onclick="nextPage('menu')" class="back-btn">Back</button>
+    </div>
+
+    <script>
+        function nextPage(id) {
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'letter') startTyping();
+        }
+
+        // Poem formatted message
+        const message = "You are the one I Choose\nBut Got Lucky Enough\nTo be Choosen by You\nKupenda na Kupendwa 😬";
+        
+        function startTyping() {
+            const target = document.getElementById('typing-text');
+            target.innerHTML = ""; 
+            let i = 0;
+            function type() {
+                if (i < message.length) {
+                    target.innerHTML += message.charAt(i) === "\n" ? "<br>" : message.charAt(i);
+                    i++; 
+                    setTimeout(type, 80); // Slightly slower for poetic effect
+                }
+            }
+            type();
+        }
+
+        // Star Background
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function initStars() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = []; for (let i = 0; i < 80; i++) stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 1.5, opacity: Math.random() });
+        }
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "white";
+            stars.forEach(s => { ctx.globalAlpha = Math.abs(Math.sin(Date.now() * 0.001 + s.opacity * 10)); ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill(); });
+            requestAnimationFrame(animateStars);
+        }
+        initStars(); animateStars();
+
+        // Floating Hearts
+        setInterval(() => {
+            const h = document.createElement('div'); h.className = 'heart'; h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw'; h.style.fontSize = (Math.random() * 15 + 10) + 'px';
+            document.body.appendChild(h); setTimeout(() => h.remove(), 5000);
+        }, 600);
+        window.onresize = initStars;
+    </script>
+</body>
+</html>
